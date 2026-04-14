@@ -319,15 +319,15 @@ A complete working example is included in the `sample-app` module. It demonstrat
 
 Open `vitalos_android` as a project in Android Studio and run the `sample-app` configuration on a physical device.
 
-By default, `sample-app` depends on the local Gradle projects `:vitalos-sdk` and `:vitalos-sdk-ble`. To run it against the **published Maven artifacts** (same coordinates you ship to clients), set in `gradle.properties`:
+**How dependencies are chosen (default: automatic):**
 
-```properties
-VITALOS_SAMPLE_USE_PUBLISHED_SDK=true
-```
+- **`VITALOS_SAMPLE_USE_PUBLISHED_SDK` unset or `auto`** — If this Gradle build **includes** `:vitalos-sdk` (full `vitalos_android` checkout), the sample uses **`project(":vitalos-sdk")` / `project(":vitalos-sdk-ble")`**. If you open **only** a standalone repo that contains `sample-app` and does **not** include those modules, Gradle uses **Maven coordinates** instead (same as your clients).
+- **`true` / `published` / `remote`** — Always use Maven (`co.vitalos.android:vitalos-sdk` / `vitalos-sdk-ble`).
+- **`false` / `local`** — Always use project dependencies (fails if the SDK modules are not included).
 
-Then either publish the SDK to your local Maven cache first (`./gradlew … publishToMavenLocal`), or set `VITALOS_MAVEN_REPOSITORY_URL` (and credentials if needed) so Gradle can resolve `co.vitalos.android:vitalos-sdk` / `vitalos-sdk-ble` at `VITALOS_SDK_VERSION`. This matches how an external app consumes the SDK.
+For the **Maven** path, set **`VITALOS_SDK_VERSION`** to a released version, or leave it unset to default to **`+`** (resolve the **latest** version Gradle finds in your repositories). Configure **`VITALOS_MAVEN_REPOSITORY_URL`** (and credentials if needed) for GitHub Packages, or run **`publishToMavenLocal`** so **`mavenLocal()`** can satisfy **`+`**.
 
-**Note:** The sample is an Android **application**, not a library, so it is not uploaded to Maven with the SDK. For a release bundle you typically attach a **built APK** (or App Bundle) to your release process, or ship the `sample-app` **source tree** with `VITALOS_SAMPLE_USE_PUBLISHED_SDK=true` so it exercises the packaged AARs.
+**Note:** The sample is an Android **application**, not a library, so it is not uploaded to Maven with the SDK. For a release bundle you typically attach a **built APK** (or App Bundle) to your release process, or ship the `sample-app` **source tree** so it exercises the packaged AARs when the SDK is not on the classpath as projects.
 
 ---
 
@@ -381,7 +381,7 @@ Share read-only credentials (or a machine user with `read:packages`) with the cl
 
 **4. Client handoff** — Send the repository URL, authentication approach, exact version string, and a pointer to this guide’s “Consuming from a private Maven repository” section.
 
-**5. Sample app against published artifacts** — Set `VITALOS_SAMPLE_USE_PUBLISHED_SDK=true` and align `VITALOS_SDK_VERSION` with what you published. Publish the libraries, then build the sample: `./gradlew :sample-app:assembleDebug` (or `assembleRelease`). Optionally add a CI step or GitHub Release asset that uploads the resulting APK so testers get the app without cloning.
+**5. Sample app against published artifacts** — With **`VITALOS_SAMPLE_USE_PUBLISHED_SDK=true`** (or a standalone clone without SDK modules), align **`VITALOS_SDK_VERSION`** with what you published or use **`+`**. Publish the libraries, then build the sample: `./gradlew :sample-app:assembleDebug` (or `assembleRelease`). In the full repo, leaving the default **auto** mode uses **local** SDK modules, so set **`published`** to force testing against remote AARs. Optionally add a CI step or GitHub Release asset that uploads the resulting APK.
 
 ---
 

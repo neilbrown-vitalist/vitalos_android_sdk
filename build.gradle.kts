@@ -40,10 +40,25 @@ android {
     }
 }
 
-val vitalosUsePublishedSdk =
-    (findProperty("VITALOS_SAMPLE_USE_PUBLISHED_SDK") as String?) == "true"
+/**
+ * local  — always use project(":vitalos-sdk") / ":vitalos-sdk-ble"
+ * published — always use Maven coordinates
+ * auto (default) — local projects if :vitalos-sdk is included in settings; otherwise Maven (standalone clone)
+ */
+val vitalosSampleSdkMode = (findProperty("VITALOS_SAMPLE_USE_PUBLISHED_SDK") as String?)
+    ?.trim()
+    ?.lowercase()
+    .orEmpty()
+
+val vitalosUsePublishedSdk = when (vitalosSampleSdkMode) {
+    "true", "published", "remote" -> true
+    "false", "local" -> false
+    else -> rootProject.findProject(":vitalos-sdk") == null
+}
+
 val vitalosGroup = findProperty("VITALOS_SDK_GROUP") as String? ?: "co.vitalos.android"
-val vitalosVersion = findProperty("VITALOS_SDK_VERSION") as String? ?: "0.0.1"
+// For Maven: explicit version, or "+" to resolve the newest version from your repos (e.g. GitHub Packages / mavenLocal)
+val vitalosVersion = findProperty("VITALOS_SDK_VERSION") as String? ?: "+"
 
 dependencies {
     if (vitalosUsePublishedSdk) {
